@@ -125,6 +125,8 @@
 <path d="M480,528.0 L480,483.2 M524.8,528.0 A44.8,44.8 0 0 0 480,483.2" fill="none" stroke="#555" stroke-width="1.2"/>
 <line x1="608" y1="528.0" x2="652.8" y2="528.0" stroke="#fbf8f1" stroke-width="6"/>
 <path d="M608,528.0 L608,483.2 M652.8,528.0 A44.8,44.8 0 0 0 608,483.2" fill="none" stroke="#555" stroke-width="1.2"/>
+<line x1="620.8" y1="592.0" x2="649.5999999999999" y2="592.0" stroke="#fbf8f1" stroke-width="6"/>
+<path d="M620.8,592.0 L620.8,620.8 M649.5999999999999,592.0 A28.8,28.8 0 0 1 620.8,620.8" fill="none" stroke="#555" stroke-width="1.2"/>
 <line x1="128" y1="592.0" x2="156.8" y2="592.0" stroke="#fbf8f1" stroke-width="6"/>
 <path d="M128,592.0 L128,620.8 M156.8,592.0 A28.8,28.8 0 0 1 128,620.8" fill="none" stroke="#555" stroke-width="1.2"/>
 <line x1="288" y1="592.0" x2="316.8" y2="592.0" stroke="#fbf8f1" stroke-width="6"/>

@@ -62,35 +62,39 @@ HX1,HX2,HY1,HY2 = 2,24,10,23
 H=2.7; TE,TI=0.3,0.12
 box(HX1-.2,HY1-.2,HX2+.2,HY2+.2,-0.25,0.12,'wall',name='slab')
 walls=[]  # (x1,y1,x2,y2)
-def wh(y,x1,x2,t): walls.append((x1-t/2,y-t/2,x2+t/2,y+t/2))
-def wv(x,y1,y2,t): walls.append((x-t/2,y1-t/2,x+t/2,y2+t/2))
+def wh(y,x1,x2,t):
+    e=t/2-0.003 if t>0.2 else 0
+    walls.append((x1-e,y-t/2,x2+e,y+t/2))
+def wv(x,y1,y2,t): walls.append((x-t/2,y1,x+t/2,y2))
 wh(HY1,HX1,HX2,TE); wh(HY2,HX1,HX2,TE); wv(HX1,HY1,HY2,TE); wv(HX2,HY1,HY2,TE)
 wh(16.5,HX1,HX2,TI); wh(18.5,HX1,HX2,TI); wh(13.5,7.5,10,TI)
 for x in (7.5,10,16.5): wv(x,HY1,16.5,TI)
 for x in (7,12,14.5,18.5,21.5): wv(x,18.5,HY2,TI)
-wobjs=[box(*w,0,H,'wall',name='wall') for w in walls]
 # openings: (x1,y1,x2,y2,sill,top,kind)  kind: door/glass/win/gap
 op=[]
 def dh(x,y,w,k='door',s=0,t=2.1): op.append((x,y-.4,x+w,y+.4,s,t,k))
 def dv(x,y,w,k='door',s=0,t=2.1): op.append((x-.4,y,x+.4,y+w,s,t,k))
 dv(7.5,11,.9); dv(7.5,14.5,.9); dh(3.2,16.5,1); dh(15,16.5,1.4); dh(19,16.5,1.4)
-for x in (4,9,12.5,15.6,22.2): dh(x,18.5,.9)
+for x in (4,9,12.5,15.6,19.4,22.2): dh(x,18.5,.9)
 dv(18.5,19.3,2,'gap'); dv(16.5,11.5,3.5,'gap'); dh(19.2,23,1.4,'front')
 dh(11,10,4.5,'glass',0,2.4); dh(18,10,4.5,'glass',0,2.4)
 for x1,x2,y in [(3,6.5,10),(3,6,23),(8,11,23),(15.2,17.8,23),(13,13.8,23)]: dh(x1,y,x2-x1,'win',.9,2.2)
 for y1,y2,x in [(12,15,2),(11,15,24)]: dv(x,y1,y2-y1,'win',.9,2.2)
-bpy.context.view_layer.update()
 def ov(a,b): return a[0]<b[2] and a[2]>b[0] and a[1]<b[3] and a[3]>b[1]
-for w,o in zip(walls,wobjs):
-    mods=0
-    for c in op:
-        if ov(w,c):
-            cu=box(c[0],c[1],c[2],c[3],c[4]-0.0,c[5],'dark',name='cut')
-            cu.location.x+=0
-            m=o.modifiers.new('b','BOOLEAN'); m.object=cu; m.operation='DIFFERENCE'; m.solver='EXACT'
-            bpy.context.view_layer.objects.active=o
-            bpy.ops.object.modifier_apply(modifier=m.name)
-            bpy.data.objects.remove(cu,do_unlink=True)
+for w in walls:
+    horiz=(w[2]-w[0])>(w[3]-w[1])
+    lo,hi=(w[0],w[2]) if horiz else (w[1],w[3])
+    cuts=sorted([(max(c[0] if horiz else c[1],lo),min(c[2] if horiz else c[3],hi),c[4],c[5]) for c in op if ov(w,c)])
+    def seg(a,b,z1,z2):
+        if b-a<1e-4 or z2-z1<1e-4: return
+        if horiz: box(a,w[1],b,w[3],z1,z2,'wall',name='wall')
+        else: box(w[0],a,w[2],b,z1,z2,'wall',name='wall')
+    p=lo
+    for (a,b,sill,top) in cuts:
+        seg(p,a,0,H); 
+        if sill>0: seg(a,b,0,sill)
+        seg(a,b,top,H); p=max(p,b)
+    seg(p,hi,0,H)
 for c in op:  # fills
     cx1,cy1,cx2,cy2=c[:4]
     if c[6] in('glass','win'):
@@ -185,9 +189,7 @@ for s,x,y in labels:
     colls['Furniture'].objects.link(t); sc.collection.objects.unlink(t) if t.name in sc.collection.objects else None
 # ---------- light / camera ----------
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True
-sk=w.node_tree.nodes.new('ShaderNodeTexSky'); sk.sky_type='MULTIPLE_SCATTERING'
-sk.sun_elevation=math.radians(48); sk.sun_rotation=math.radians(200); sk.sun_intensity=.4; sk.sun_disc=False
-w.node_tree.links.new(sk.outputs['Color'],w.node_tree.nodes['Background'].inputs['Color'])
+bg=w.node_tree.nodes['Background']; bg.inputs['Color'].default_value=(0.55,0.72,0.95,1); bg.inputs['Strength'].default_value=1.0
 sun=bpy.data.lights.new('sun','SUN'); sun.energy=1.6; sun.angle=math.radians(2)
 so=bpy.data.objects.new('sun',sun); sc.collection.objects.link(so); so.rotation_euler=(math.radians(50),math.radians(8),math.radians(-35))
 sc.render.engine='CYCLES'; sc.cycles.samples=48; sc.cycles.use_denoising=True; sc.cycles.device='CPU'
@@ -208,7 +210,8 @@ try:
     colls['Roof'].hide_render=False
     bpy.ops.export_scene.gltf(filepath=os.path.join(OUT,'house.glb'),export_format='GLB')
 except Exception as e: print('gltf export failed',e)
-mode=sys.argv[-1] if sys.argv[-1] in('fast','full') else 'full'
+mode=sys.argv[-1] if sys.argv[-1] in('fast','full','build') else 'full'
+if mode=='build': sys.exit(0)
 if mode=='fast': sc.cycles.samples=12; sc.render.resolution_x,sc.render.resolution_y=800,500
 shot('render_cutaway.png',(42,-44,30),32,False)
 shot('render_with_roof.png',(40,-42,22),30,True)
