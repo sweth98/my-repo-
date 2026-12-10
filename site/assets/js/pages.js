@@ -49,16 +49,22 @@
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   });
 
-  /* ---------- "On this page" – highlight the section being read ---------- */
-  var spy = $$('.sn-toc a[data-spy]');
+  /* ---------- sidebar contents – highlight the section being read ---------- */
+  /* Sidebar links point at /partners#id and /contact-us#id; only the ones for the page we are on are tracked. */
+  function pageName(p) { return (p.split('/').pop() || '').replace(/\.html$/, '').replace(/^index$/, ''); }
+  var here = pageName(location.pathname) || pageName(location.pathname.replace(/\/$/, ''));
+  var spy = $$('#sidenav a[data-spy]').filter(function (a) {
+    var n = pageName(a.pathname) || pageName(a.pathname.replace(/\/$/, ''));
+    return n === here && a.hash && document.getElementById(a.hash.slice(1));
+  });
   if (spy.length && 'IntersectionObserver' in window) {
     var map = {};
-    spy.forEach(function (a) { var t = $(a.getAttribute('href')); if (t) map[t.id] = a; });
+    spy.forEach(function (a) { (map[a.hash.slice(1)] = map[a.hash.slice(1)] || []).push(a); });
     var so = new IntersectionObserver(function (es) {
       es.forEach(function (e) {
         if (!e.isIntersecting) return;
         spy.forEach(function (a) { a.removeAttribute('aria-current'); });
-        map[e.target.id].setAttribute('aria-current', 'location');
+        map[e.target.id].forEach(function (a) { a.setAttribute('aria-current', 'location'); });
       });
     }, { rootMargin: '-30% 0px -60% 0px' });
     Object.keys(map).forEach(function (id) { so.observe(document.getElementById(id)); });

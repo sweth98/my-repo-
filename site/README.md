@@ -25,8 +25,11 @@ only show success when it returns `{"ok":true}`. Any other result shows an error
 ## Navigation / sidebar
 - Top nav follows the proposal. **Partners** is a dropdown: Partner Program, Become a Partner, then the three
   partnership types (Sales / Technology / Content), which jump to their cards on `/partners` (`#sales`, `#technology`, `#content`).
-- A **sidebar** carries the full site menu, with Partners and Contact Us expanded, plus an "On this page" contents list that
-  highlights the section being read. It is permanent at >=1280px and a slide-in drawer (Menu button) below that.
+- The **sidebar** (☰ Menu button; permanent at >=1280px) has the full site menu plus two expanded sections:
+  **Partners** (Partner Program and its contents: Why partner, Partnership opportunities, How partnerships work, Our partner
+  ecosystem, Who can partner; then Become a Partner > enquiry form and a dropdown of Sales / Technology / Content Partnership) and
+  **Contact Us** (Contact Us and its contents: How can we help you, Contact form, What happens next, Product discovery; Book a Demo;
+  Request a Consultation). Links work from either page and the section being read is highlighted.
 - Sections are only hidden for the scroll animation while JS runs, and are shown automatically if the browser never reports scrolling.
 
 ## Preselection
