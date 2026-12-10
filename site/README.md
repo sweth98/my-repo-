@@ -1,48 +1,37 @@
-# CanPlus – Partners & Contact Us pages
+# CanPlus – unified Partners & Contact Us experience
 
-Static, dependency-free pages for `https://canplus.io`:
+One in-site experience, **no standalone `/partners` or `/contact-us` pages**. The existing
+hamburger (☰) in the live canplus.io header opens a slide-out sidebar; **Partners** and **Contact Us**
+expand into nested items and render their content in the main area of the same page (no reload).
 
-| Route | File |
+## Files
+| File | Purpose |
 |---|---|
-| `/partners` | `partners/index.html` |
-| `/contact-us` | `contact-us/index.html` |
+| `assets/css/canplus-sidebar.css` | Styles, all namespaced `cp-` (site.css has global `label`, `.cta`, `.section`… rules) |
+| `assets/js/canplus-sidebar.js` | Component-based vanilla JS (no build step): `SidebarNavigation`, `ExpandableMenu`, `PartnersOverview`, `SalesPartnership`, `TechnologyPartnership`, `ContentPartnership`, `PartnerEnquiryForm`, `ContactOverview`, `BookDemo`, `ProductEnquiry`, `TechnicalEnquiry`, `GeneralEnquiry`, `ContactForm` (`ReusableForm`), `FAQAccordion`, plus a small hash router |
+| `demo.html` | Snapshot of the live homepage with the module added, for review |
 
-Shared assets: `assets/css/pages.css`, `assets/js/pages.js`, plus the CanPlus logo and
-world map copied from the live site (`assets/media/canplus-logo.png`, `assets/images/world-map.svg`).
-Copy the `site/` folder contents to the web root; all links are root-relative and point at existing canplus.io routes.
+## Integrating into canplus.io
+Add two tags to the existing pages (header, footer, homepage and routes are untouched):
+```html
+<link rel="stylesheet" href="/assets/css/canplus-sidebar.css"/>
+<script src="/assets/js/canplus-sidebar.js"></script>
+```
+The script reuses the existing `[data-full-menu]` button (and shows it at every width), hides the old
+`.full-mobile` panel, and swaps the homepage `#routeOutlet` for the Partners / Contact view while one is active.
+Links to `/partners` and `/contact` in the header are routed into the new views.
 
-## Forms – integration status
-Both forms POST (FormData) to the **existing** `/forms/submit.php` endpoint, the same one the live site uses, and
-only show success when it returns `{"ok":true}`. Any other result shows an error and nothing is reported as sent.
-- `form_type`: `partner_enquiry` / `contact_enquiry`; the honeypot field is `website` (the partner form's optional
-  site field is therefore named `organisation_website`).
-- **Needs confirming by the CanPlus web team:** (1) `submit.php` must accept/route these new `form_type` values and the
-  extra fields (`partnership_type`, `about_organisation`, `collaboration`, `interest`); (2) the live endpoint issues a
-  signed `_t` token on server-rendered pages. These pages are static, so `pages.js` reads one from `/consultation`.
-  Render `_t` server-side instead if possible.
-- Opened locally (no endpoint) the forms correctly display the error state.
+## Routes (hash based, back/forward supported)
+`#/partners`, `#/partners/sales|technology|content`, `#/contact`, `#/contact/demo|product|technical|general`
 
-## Navigation / sidebar
-- Top nav follows the proposal. **Partners** is a dropdown: Partner Program, Become a Partner, then the three
-  partnership types (Sales / Technology / Content), which jump to their cards on `/partners` (`#sales`, `#technology`, `#content`).
-- The **sidebar** (☰ Menu button; permanent at >=1280px) has the full site menu plus two expanded sections:
-  **Partners** (Partner Program and its contents: Why partner, Partnership opportunities, How partnerships work, Our partner
-  ecosystem, Who can partner; then Become a Partner > enquiry form and a dropdown of Sales / Technology / Content Partnership) and
-  **Contact Us** (Contact Us and its contents: How can we help you, Contact form, What happens next, Product discovery; Book a Demo;
-  Request a Consultation). Links work from either page and the section being read is highlighted.
-- Sections are only hidden for the scroll animation while JS runs, and are shown automatically if the browser never reports scrolling.
+## Forms
+Five reusable forms POST `FormData` to the existing `/forms/submit.php` (`Accept: application/json`, honeypot `website`,
+page `_t` token, `form_type` = `partner_enquiry | demo_request | product_enquiry | technical_enquiry | general_enquiry`).
+Success is shown **only** when the endpoint returns `{ok:true}`; otherwise an error with `mailto:info@canplus.io` is shown and nothing is faked.
 
-## Preselection
-`/partners?type=sales|technology|content|other#enquiry` and every partnership CTA preselect the Partnership Type.
-`/contact-us?topic=ai|platform|partnership|…` preselects "I Am Interested In".
+**Needs the CanPlus web team:** accept the new `form_type` values / field names in `submit.php`.
 
-## Content notes / things to review
-- Header follows the navigation proposal PDF; "Why CanPlus" → `/customers`, "Help Center" → `/resources/docs`
-  (no dedicated pages exist yet). Partners is a direct link, per the brief.
-- Footer uses only existing links and the company line from the live site; no contact details were invented.
-- Regional partners show name and region only; no descriptions, logos, terms or statistics were invented.
-- Product descriptions in the Contact page grid are taken verbatim from the live site navigation.
-- The live homepage nav ("Platform / AI / Marketplace / Security / Customers") differs from the proposal; swap
-  the shared header into the rest of the site when the proposal is adopted.
-
-Preview locally: `python3 -m http.server -d site` (forms will show the error state without the endpoint).
+## Content notes
+* Ecosystem: AWS, Canvas, Regional System Integrators and EdTech Networks were supplied in the brief and are **not stated as partners on the live site**; shown as text only, no logos, no endorsement implied. Regional partners shown are those on the live homepage.
+* "AI Module Builder" is called **AI Course Builder** on the live site; that name is used.
+* No "enterprise support" statement exists on the live site, so none is made.
