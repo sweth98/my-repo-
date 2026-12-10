@@ -22,6 +22,13 @@ only show success when it returns `{"ok":true}`. Any other result shows an error
   Render `_t` server-side instead if possible.
 - Opened locally (no endpoint) the forms correctly display the error state.
 
+## Navigation / sidebar
+- Top nav follows the proposal. **Partners** is a dropdown: Partner Program, Become a Partner, then the three
+  partnership types (Sales / Technology / Content), which jump to their cards on `/partners` (`#sales`, `#technology`, `#content`).
+- A **sidebar** carries the full site menu, with Partners and Contact Us expanded, plus an "On this page" contents list that
+  highlights the section being read. It is permanent at >=1280px and a slide-in drawer (Menu button) below that.
+- Sections are only hidden for the scroll animation while JS runs, and are shown automatically if the browser never reports scrolling.
+
 ## Preselection
 `/partners?type=sales|technology|content|other#enquiry` and every partnership CTA preselect the Partnership Type.
 `/contact-us?topic=ai|platform|partnership|…` preselects "I Am Interested In".

@@ -9,6 +9,7 @@
 <meta property="og:title" content="Contact Us | CanPlus"><meta property="og:description" content="Talk to the CanPlus team about the platform, AI-powered learning, deployment, integrations, migration or partnerships."><meta property="og:type" content="website"><meta property="og:url" content="https://canplus.io/contact-us"><meta property="og:site_name" content="CanPlus">
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="/assets/images/icon-512.png"><link rel="apple-touch-icon" href="/assets/images/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/css/pages.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -41,22 +42,34 @@
 <a href="/resources/docs"><b>Help Center</b><span>Documentation and administration references.</span></a>
 <a href="/resources/blog"><b>Blog</b><span>AI, learning, architecture and product thinking.</span></a>
 </div></div>
-<a href="/partners">Partners</a>
+<div class="navdrop"><a class="navdrop-btn linklike" href="/partners" aria-haspopup="true">Partners</a><div class="navdrop-menu">
+<a href="/partners"><b>Partner Program</b><span>How organisations collaborate with CanPlus.</span></a>
+<a href="/partners#enquiry"><b>Become a Partner</b><span>Start a partner enquiry.</span></a>
+<small>Partnership types</small>
+<a class="sub" href="/partners#sales"><b>Sales Partnership</b><span>Grow opportunities together.</span></a><a class="sub" href="/partners#technology"><b>Technology Partnership</b><span>Build connected technology experiences.</span></a><a class="sub" href="/partners#content"><b>Content Partnership</b><span>Make knowledge more accessible.</span></a>
+</div></div>
 <a href="/contact-us" aria-current="page">Contact Us</a>
 </nav>
 <div class="nav-actions"><a class="cta primary" href="/demo">Book a demo</a></div>
-<button class="menu" data-menu aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">☰</button>
-</div>
-<div class="mobile" id="mobile-nav" data-mobile>
-<a href="/">Home</a>
-<details><summary>Product</summary><a href="/">Overview</a><a href="/customers">Why CanPlus</a><a href="/platform/core-lms">Features</a><a href="/ai">AI Tools</a><a href="/platform/integrations">Integrations</a><a href="/platform/deployment">Deployment</a><a href="/security">Security</a><a href="/marketplace">Marketplace</a></details>
-<details><summary>Solutions</summary><a href="/solutions/higher-education">Higher Education</a><a href="/solutions/enterprise-training">Enterprise &amp; Workforce</a><a href="/solutions/government">Government &amp; Public Sector</a><a href="/solutions/k12">K–12 Education</a><a href="/solutions/training-providers">Training Providers</a></details>
-<details><summary>Resources</summary><a href="/resources/whats-new">News &amp; Updates</a><a href="/resources/customer-stories">Case Studies</a><a href="/customers">Customers</a><a href="/resources/docs">Help Center</a><a href="/resources/blog">Blog</a></details>
-<a href="/partners">Partners</a>
-<a href="/contact-us" aria-current="page">Contact Us</a>
-<a class="cta primary" href="/demo">Book a demo</a>
+<button class="menu" data-menu aria-label="Open menu" aria-expanded="false" aria-controls="sidenav"><span aria-hidden="true">☰</span></button>
 </div>
 </header>
+<div class="layout">
+<div class="sn-overlay" data-sn-close></div>
+<aside class="sidenav" id="sidenav" aria-label="Site navigation and page contents" tabindex="-1">
+<div class="sn-head"><span>Menu</span><button class="sn-close" data-sn-close aria-label="Close menu">✕</button></div>
+<nav class="sn-nav" aria-label="Site">
+<a class="sn-link" href="/">Home</a>
+<details class="sn-group"><summary>Product</summary><a href="/">Overview</a><a href="/customers">Why CanPlus</a><a href="/platform/core-lms">Features</a><a href="/ai">AI Tools</a><a href="/platform/integrations">Integrations</a><a href="/platform/deployment">Deployment</a><a href="/security">Security</a><a href="/marketplace">Marketplace</a></details>
+<details class="sn-group"><summary>Solutions</summary><a href="/solutions/higher-education">Higher Education</a><a href="/solutions/enterprise-training">Enterprise &amp; Workforce</a><a href="/solutions/government">Government &amp; Public Sector</a><a href="/solutions/k12">K–12 Education</a><a href="/solutions/training-providers">Training Providers</a></details>
+<details class="sn-group"><summary>Resources</summary><a href="/resources/whats-new">News &amp; Updates</a><a href="/resources/customer-stories">Case Studies</a><a href="/customers">Customers</a><a href="/resources/docs">Help Center</a><a href="/resources/blog">Blog</a></details>
+<details class="sn-group hl" open><summary>Partners</summary><a href="/partners">Partner Program</a><a href="/partners#enquiry">Become a Partner</a><div class="sn-types" role="group" aria-label="Partnership types"><a class="sn-sub" href="/partners#sales">Sales Partnership</a><a class="sn-sub" href="/partners#technology">Technology Partnership</a><a class="sn-sub" href="/partners#content">Content Partnership</a></div></details>
+<details class="sn-group hl" open><summary>Contact Us</summary><a href="/contact-us" aria-current="page">Contact Us</a><a href="/demo">Book a Demo</a><a href="/consultation">Request a Consultation</a></details>
+</nav>
+<nav class="sn-toc" aria-label="On this page"><b>On this page</b><a href="#help" data-spy>How can we help you?</a><a href="#enquiry" data-spy>Contact form</a><a href="#next" data-spy>What happens next</a><a href="#discover" data-spy>Product discovery</a></nav>
+<a class="cta primary sn-cta" href="/demo">Book a demo</a>
+</aside>
+<div class="content">
 <main id="main">
 
 <!-- 1 HERO -->
@@ -187,6 +200,8 @@
 </div></div>
 <div class="footer-bottom"><span>CanPlus · AI-led intelligent learning ecosystem · A product by Metisoft Labs</span><span>canplus.io</span></div>
 </div></footer>
+</div>
+</div>
 <script src="/assets/js/pages.js"></script>
 </body>
 </html>

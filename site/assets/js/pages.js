@@ -6,39 +6,78 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   /* ---------- navigation ---------- */
-  var menuBtn = $('[data-menu]'), mobile = $('[data-mobile]');
-  if (menuBtn && mobile) {
-    menuBtn.addEventListener('click', function () {
-      var open = mobile.classList.toggle('open');
-      menuBtn.setAttribute('aria-expanded', open);
-      menuBtn.textContent = open ? '✕' : '☰';
-    });
+  var menuBtn = $('[data-menu]'), side = $('#sidenav'), overlay = $('.sn-overlay');
+  var wide = matchMedia('(min-width: 1280px)');   // sidebar is permanent on wide screens
+  function openSide() {
+    side.classList.add('open'); overlay.classList.add('show');
+    menuBtn.setAttribute('aria-expanded', 'true'); document.body.style.overflow = 'hidden';
+    side.focus({ preventScroll: true });
+  }
+  function closeSide(restore) {
+    side.classList.remove('open'); overlay.classList.remove('show');
+    menuBtn.setAttribute('aria-expanded', 'false'); document.body.style.overflow = '';
+    if (restore && !wide.matches) menuBtn.focus();
+  }
+  if (menuBtn && side) {
+    menuBtn.addEventListener('click', function () { side.classList.contains('open') ? closeSide(true) : openSide(); });
+    $$('[data-sn-close]').forEach(function (el) { el.addEventListener('click', function () { closeSide(true); }); });
+    $$('a', side).forEach(function (a) { a.addEventListener('click', function () { if (!wide.matches) closeSide(false); }); });
+    (wide.addEventListener ? wide.addEventListener.bind(wide, 'change') : wide.addListener.bind(wide))(function () { closeSide(false); });
   }
   $$('.navdrop-btn').forEach(function (b) {
+    if (b.tagName === 'A') return;   // "Partners" is a real link; its menu opens on hover/focus
     b.addEventListener('click', function () {
       var d = b.parentElement, open = !d.classList.contains('open');
-      $$('.navdrop.open').forEach(function (o) { o.classList.remove('open'); $('.navdrop-btn', o).setAttribute('aria-expanded', 'false'); });
+      $$('.navdrop.open').forEach(function (o) { o.classList.remove('open'); var bb = $('.navdrop-btn', o); if (bb.tagName === 'BUTTON') bb.setAttribute('aria-expanded', 'false'); });
       if (open) { d.classList.add('open'); b.setAttribute('aria-expanded', 'true'); }
     });
   });
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
-    $$('.navdrop.open').forEach(function (o) { o.classList.remove('open'); $('.navdrop-btn', o).setAttribute('aria-expanded', 'false'); });
-    if (mobile && mobile.classList.contains('open')) { mobile.classList.remove('open'); menuBtn.focus(); }
+    $$('.navdrop.open').forEach(function (o) { o.classList.remove('open'); });
+    if (side && side.classList.contains('open')) closeSide(true);
   });
   document.addEventListener('click', function (e) {
     if (!e.target.closest('.navdrop')) $$('.navdrop.open').forEach(function (o) { o.classList.remove('open'); });
   });
-  if (mobile) $$('a', mobile).forEach(function (a) { a.addEventListener('click', function () { mobile.classList.remove('open'); }); });
+  /* keep keyboard focus inside the sidebar while it is an open drawer */
+  if (side) side.addEventListener('keydown', function (e) {
+    if (e.key !== 'Tab' || wide.matches || !side.classList.contains('open')) return;
+    var f = $$('a[href],button,summary', side).filter(function (x) { return x.offsetParent !== null; });
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  /* ---------- "On this page" – highlight the section being read ---------- */
+  var spy = $$('.sn-toc a[data-spy]');
+  if (spy.length && 'IntersectionObserver' in window) {
+    var map = {};
+    spy.forEach(function (a) { var t = $(a.getAttribute('href')); if (t) map[t.id] = a; });
+    var so = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        spy.forEach(function (a) { a.removeAttribute('aria-current'); });
+        map[e.target.id].setAttribute('aria-current', 'location');
+      });
+    }, { rootMargin: '-30% 0px -60% 0px' });
+    Object.keys(map).forEach(function (id) { so.observe(document.getElementById(id)); });
+  }
 
   /* ---------- scroll reveal ---------- */
-  var rev = $$('.reveal');
+  /* Content is only hidden while JS is running (html.js). If the observer never reports
+     anything (some embedded previews, print, automated tools) everything is shown. */
+  var rev = $$('.reveal'), seen = false;
+  function showAll() { rev.forEach(function (el) { el.classList.add('show'); }); }
   if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     var io = new IntersectionObserver(function (es) {
+      seen = true;
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('show'); io.unobserve(e.target); } });
-    }, { threshold: .12, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: .08, rootMargin: '0px 0px -40px 0px' });
     rev.forEach(function (el) { io.observe(el); });
-  } else { rev.forEach(function (el) { el.classList.add('show'); }); }
+    setTimeout(function () { if (!seen) showAll(); }, 1200);
+  } else { showAll(); }
+  window.addEventListener('beforeprint', showAll);
 
   /* ---------- category preselection ---------- */
   /* Links such as /partners?type=technology#enquiry or elements with data-preselect
