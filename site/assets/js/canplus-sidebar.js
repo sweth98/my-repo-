@@ -437,11 +437,13 @@
     if (v === 'contact' && (!it || CONTACTS[it])) return { view: v, item: it };
     return { view: null, item: '' };
   }
+  /* URL updates are best effort: sandboxed/embedded viewers forbid history changes, the view still renders. */
+  function setUrl(u) { try { history.pushState(null, '', u); } catch (e) { try { location.hash = u.charAt(0) === '#' ? u : ''; } catch (e2) { } } }
   function go(path, opts) {
     path = String(path || '').replace(/^#?\/?/, '');
-    if (!path || path === 'home') { if (location.hash) history.pushState(null, '', location.pathname + location.search); render({ view: null, item: '' }, opts); return; }
+    if (!path || path === 'home') { if (location.hash) setUrl(location.pathname + location.search); render({ view: null, item: '' }, opts); return; }
     var next = '#/' + path;
-    if (location.hash !== next) history.pushState(null, '', next);
+    if (location.hash !== next) setUrl(next);
     render(parse(next), opts);
   }
   function render(r, opts) {
